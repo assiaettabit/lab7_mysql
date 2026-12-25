@@ -46,3 +46,5 @@ J'ai donné à app_user le droit de lecture sur clients, puis les droits SELECT,
 J'ai créé un utilisateur applicatif app_prod avec des droits limités sur clients et commandes, et un utilisateur backup_user avec un droit de lecture seule sur la base lab7. J'ai ensuite audité les privilèges avec information_schema et SHOW GRANTS.
 
 ![Étape 13](lab7_etape13.png)
+## Étape 14 : Résumé et conclusion
+Ce lab m'a permis de pratiquer les transactions ACID, les niveaux d'isolation, les verrous, les deadlocks et la gestion des privilèges avec GRANT et REVOKE.
