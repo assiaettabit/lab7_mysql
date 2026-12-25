@@ -12,3 +12,7 @@ J'ai créé les tables commandes et stock pour illustrer l'atomicité. Dans une 
 J'ai créé la table clients et une procédure stockée passer_commande qui vérifie que le client existe. Pour le client 1, la commande est enregistrée et validée avec COMMIT. Pour le client 99, qui n'existe pas, la transaction est annulée avec ROLLBACK et le message « Client introuvable » s'affiche.
 
 ![Étape 4](lab7_etape4.png)
+## Étape 5 : Niveaux d'isolation et concurrence
+J'ai utilisé deux sessions MySQL avec le niveau READ COMMITTED. Dans la session A, j'ai lu un solde de 400. La session B a ensuite modifié ce solde à 450. En relisant dans la même transaction, la session A a obtenu 450 : c'est une lecture non répétable (non-repeatable read).
+
+![Étape 5](lab7_etape5.png)
