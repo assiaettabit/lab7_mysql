@@ -29,3 +29,7 @@ Dans la session A (READ COMMITTED), une première requête sur les commandes a r
 Avec deux sessions, j'ai provoqué un deadlock : la session A a verrouillé le compte 1 et la session B le compte 2, puis chacune a demandé le compte de l'autre. MySQL a détecté le blocage (erreur 1213) et annulé une des transactions. Pour l'éviter, il faut toujours accéder aux comptes dans le même ordre.
 
 ![Étape 9](lab7_etape9.png)
+## Étape 10 : Optimisation des transactions
+J'ai gardé la transaction courte en préparant le nouveau prix avant de la démarrer. J'ai ensuite utilisé un SAVEPOINT : après une modification risquée (prix à 999), ROLLBACK TO sp1 l'a annulée sans annuler toute la transaction. Le prix final est 120.
+
+![Étape 10](lab7_etape10.png)
