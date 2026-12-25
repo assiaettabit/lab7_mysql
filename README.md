@@ -38,3 +38,7 @@ J'ai créé deux utilisateurs, app_user et report_user, et deux rôles, role_lec
 
 ![Étape 11](lab7_etape11.png)
 <img width="745" height="374" alt="image" src="https://github.com/user-attachments/assets/95ecd84a-d754-4bc3-84d2-15d5deb5d3ca" />
+## Étape 12 : Attribution des privilèges (GRANT/REVOKE)
+J'ai donné à app_user le droit de lecture sur clients, puis les droits SELECT, INSERT et UPDATE sur commandes. J'ai ensuite retiré le droit INSERT avec REVOKE. J'ai aussi accordé le droit CREATE sur la base lab7 et vérifié le résultat avec SHOW GRANTS.
+
+![Étape 12](lab7_etape12.png)
