@@ -16,3 +16,7 @@ J'ai créé la table clients et une procédure stockée passer_commande qui vér
 J'ai utilisé deux sessions MySQL avec le niveau READ COMMITTED. Dans la session A, j'ai lu un solde de 400. La session B a ensuite modifié ce solde à 450. En relisant dans la même transaction, la session A a obtenu 450 : c'est une lecture non répétable (non-repeatable read).
 
 ![Étape 5](lab7_etape5.png)
+## Étape 6 : Analyse des anomalies : Dirty Read
+Avec le niveau READ UNCOMMITTED, la session A a lu un solde de 450. La session B l'a modifié à 200 sans valider, et la session A a quand même lu 200 : c'est une lecture sale (dirty read). Après le ROLLBACK de la session B, la session A a relu 450. La valeur 200 n'a donc jamais été validée.
+
+![Étape 6](lab7_etape6.png)
