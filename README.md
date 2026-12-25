@@ -25,3 +25,7 @@ Dans la session A (READ COMMITTED), une première requête sur les commandes a r
 
 ![Étape 7](lab7_etape7.png)
 <img width="554" height="536" alt="image" src="https://github.com/user-attachments/assets/ac2170ca-658a-4b92-b41e-6dd69549d207" />
+## Étape 9 : Deadlocks : détection et prévention
+Avec deux sessions, j'ai provoqué un deadlock : la session A a verrouillé le compte 1 et la session B le compte 2, puis chacune a demandé le compte de l'autre. MySQL a détecté le blocage (erreur 1213) et annulé une des transactions. Pour l'éviter, il faut toujours accéder aux comptes dans le même ordre.
+
+![Étape 9](lab7_etape9.png)
