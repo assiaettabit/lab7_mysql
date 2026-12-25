@@ -37,3 +37,4 @@ J'ai gardé la transaction courte en préparant le nouveau prix avant de la dém
 J'ai créé deux utilisateurs, app_user et report_user, et deux rôles, role_lecteur et role_ecrivain. J'ai attribué role_lecteur à report_user et role_ecrivain à app_user, selon le principe du moindre privilège.
 
 ![Étape 11](lab7_etape11.png)
+<img width="745" height="374" alt="image" src="https://github.com/user-attachments/assets/95ecd84a-d754-4bc3-84d2-15d5deb5d3ca" />
