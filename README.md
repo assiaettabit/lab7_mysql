@@ -42,3 +42,7 @@ J'ai créé deux utilisateurs, app_user et report_user, et deux rôles, role_lec
 J'ai donné à app_user le droit de lecture sur clients, puis les droits SELECT, INSERT et UPDATE sur commandes. J'ai ensuite retiré le droit INSERT avec REVOKE. J'ai aussi accordé le droit CREATE sur la base lab7 et vérifié le résultat avec SHOW GRANTS.
 
 ![Étape 12](lab7_etape12.png)
+## Étape 13 : Audit et bonnes pratiques de sécurité
+J'ai créé un utilisateur applicatif app_prod avec des droits limités sur clients et commandes, et un utilisateur backup_user avec un droit de lecture seule sur la base lab7. J'ai ensuite audité les privilèges avec information_schema et SHOW GRANTS.
+
+![Étape 13](lab7_etape13.png)
