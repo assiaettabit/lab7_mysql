@@ -33,3 +33,7 @@ Avec deux sessions, j'ai provoqué un deadlock : la session A a verrouillé le c
 J'ai gardé la transaction courte en préparant le nouveau prix avant de la démarrer. J'ai ensuite utilisé un SAVEPOINT : après une modification risquée (prix à 999), ROLLBACK TO sp1 l'a annulée sans annuler toute la transaction. Le prix final est 120.
 
 ![Étape 10](lab7_etape10.png)
+## Étape 11 : Création d'utilisateurs et rôles
+J'ai créé deux utilisateurs, app_user et report_user, et deux rôles, role_lecteur et role_ecrivain. J'ai attribué role_lecteur à report_user et role_ecrivain à app_user, selon le principe du moindre privilège.
+
+![Étape 11](lab7_etape11.png)
