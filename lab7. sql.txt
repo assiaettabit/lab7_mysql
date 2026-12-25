@@ -1,0 +1,144 @@
+-- Lab 7 : Transactions, verrouillage et securite (MySQL 8.0)
+
+-- Etape 2 : Transactions
+CREATE DATABASE lab7;
+USE lab7;
+CREATE TABLE comptes (id_compte INT PRIMARY KEY, solde DECIMAL(10,2));
+INSERT INTO comptes VALUES (1, 500), (2, 300);
+START TRANSACTION;
+UPDATE comptes SET solde = solde - 100 WHERE id_compte = 1;
+UPDATE comptes SET solde = solde + 100 WHERE id_compte = 2;
+COMMIT;
+
+-- Etape 3 : ACID
+CREATE TABLE commandes (id INT AUTO_INCREMENT PRIMARY KEY, id_client INT, montant DECIMAL(10,2));
+CREATE TABLE stock (id_produit INT PRIMARY KEY, quantite INT);
+INSERT INTO stock VALUES (10, 5);
+START TRANSACTION;
+INSERT INTO commandes (id_client, montant) VALUES (1, 500);
+UPDATE stock SET quantite = quantite - 1 WHERE id_produit = 10;
+COMMIT;
+
+-- Etape 4 : ROLLBACK
+ALTER TABLE commandes ADD date_commande DATETIME;
+CREATE TABLE clients (id INT PRIMARY KEY, dernier_achat DATETIME);
+INSERT INTO clients VALUES (1, NULL);
+DELIMITER //
+CREATE PROCEDURE passer_commande(IN p_client INT)
+BEGIN
+  DECLARE v_count INT;
+  START TRANSACTION;
+  SELECT COUNT(*) INTO v_count FROM clients WHERE id = p_client;
+  IF v_count = 0 THEN
+    ROLLBACK;
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Client introuvable';
+  END IF;
+  INSERT INTO commandes (id_client, date_commande) VALUES (p_client, NOW());
+  UPDATE clients SET dernier_achat = NOW() WHERE id = p_client;
+  COMMIT;
+END //
+DELIMITER ;
+CALL passer_commande(1);
+CALL passer_commande(99); -- erreur attendue
+
+-- Etape 5 : Non-repeatable read
+-- Session A
+SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+START TRANSACTION;
+SELECT solde FROM comptes WHERE id_compte = 1;
+-- Session B
+UPDATE comptes SET solde = 450 WHERE id_compte = 1;
+-- Session A
+SELECT solde FROM comptes WHERE id_compte = 1;
+COMMIT;
+
+-- Etape 6 : Dirty read
+-- Session A
+SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+START TRANSACTION;
+SELECT solde FROM comptes WHERE id_compte = 1;
+-- Session B
+START TRANSACTION;
+UPDATE comptes SET solde = 200 WHERE id_compte = 1;
+-- Session A
+SELECT solde FROM comptes WHERE id_compte = 1;
+-- Session B
+ROLLBACK;
+-- Session A
+SELECT solde FROM comptes WHERE id_compte = 1;
+COMMIT;
+
+-- Etape 7 : Phantom read
+-- Session A
+SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+START TRANSACTION;
+SELECT * FROM commandes WHERE date_commande > '2023-01-01';
+-- Session B
+INSERT INTO commandes (id_client, date_commande) VALUES (1, '2023-02-01');
+-- Session A
+SELECT * FROM commandes WHERE date_commande > '2023-01-01';
+COMMIT;
+
+-- Etape 8 : Verrous
+START TRANSACTION;
+SELECT * FROM comptes WHERE id_compte = 1 FOR SHARE;
+SELECT * FROM comptes WHERE id_compte = 1 FOR UPDATE;
+UPDATE comptes SET solde = solde - 50 WHERE id_compte = 1;
+COMMIT;
+
+-- Etape 9 : Deadlock
+-- Session A
+START TRANSACTION;
+UPDATE comptes SET solde = solde - 10 WHERE id_compte = 1;
+-- Session B
+START TRANSACTION;
+UPDATE comptes SET solde = solde + 10 WHERE id_compte = 2;
+-- Session A
+UPDATE comptes SET solde = solde + 10 WHERE id_compte = 2;
+-- Session B (erreur 1213 attendue)
+UPDATE comptes SET solde = solde - 10 WHERE id_compte = 1;
+-- Session A
+COMMIT;
+-- Prevention : meme ordre d'acces
+START TRANSACTION;
+UPDATE comptes SET solde = solde - 10 WHERE id_compte = 1;
+UPDATE comptes SET solde = solde + 10 WHERE id_compte = 2;
+COMMIT;
+
+-- Etape 10 : Optimisation et SAVEPOINT
+CREATE TABLE produits (id INT PRIMARY KEY, prix DECIMAL(10,2));
+INSERT INTO produits VALUES (1, 100);
+SET @nouveau_prix = 120;
+START TRANSACTION;
+UPDATE produits SET prix = @nouveau_prix WHERE id = 1;
+COMMIT;
+START TRANSACTION;
+SAVEPOINT sp1;
+UPDATE produits SET prix = 999 WHERE id = 1;
+ROLLBACK TO sp1;
+COMMIT;
+
+-- Etape 11 : Utilisateurs et roles (mots de passe masques)
+CREATE USER 'app_user'@'localhost' IDENTIFIED BY '<mot_de_passe>';
+CREATE USER 'report_user'@'localhost' IDENTIFIED BY '<mot_de_passe>';
+CREATE ROLE role_lecteur, role_ecrivain;
+GRANT role_lecteur TO 'report_user'@'localhost';
+GRANT role_ecrivain TO 'app_user'@'localhost';
+
+-- Etape 12 : GRANT / REVOKE
+GRANT SELECT ON lab7.clients TO 'app_user'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON lab7.commandes TO 'app_user'@'localhost';
+REVOKE INSERT ON lab7.commandes FROM 'app_user'@'localhost';
+GRANT CREATE ON lab7.* TO 'app_user'@'localhost';
+SHOW GRANTS FOR 'app_user'@'localhost';
+
+-- Etape 13 : Audit
+CREATE USER 'app_prod'@'localhost' IDENTIFIED BY '<mot_de_passe>';
+CREATE USER 'backup_user'@'localhost' IDENTIFIED BY '<mot_de_passe>';
+GRANT SELECT, INSERT, UPDATE ON lab7.clients TO 'app_prod'@'localhost';
+GRANT SELECT, INSERT, UPDATE ON lab7.commandes TO 'app_prod'@'localhost';
+GRANT SELECT ON lab7.* TO 'backup_user'@'localhost';
+GRANT SELECT ON lab7.comptes TO 'report_user'@'localhost';
+SELECT grantee, privilege_type FROM information_schema.table_privileges WHERE table_name = 'comptes';
+SHOW GRANTS FOR 'app_prod'@'localhost';
+SHOW GRANTS FOR 'backup_user'@'localhost';
