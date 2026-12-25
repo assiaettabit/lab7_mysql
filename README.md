@@ -20,3 +20,7 @@ J'ai utilisé deux sessions MySQL avec le niveau READ COMMITTED. Dans la session
 Avec le niveau READ UNCOMMITTED, la session A a lu un solde de 450. La session B l'a modifié à 200 sans valider, et la session A a quand même lu 200 : c'est une lecture sale (dirty read). Après le ROLLBACK de la session B, la session A a relu 450. La valeur 200 n'a donc jamais été validée.
 
 ![Étape 6](lab7_etape6.png)
+## Étape 7 : Phantom Reads et Serializable
+Dans la session A (READ COMMITTED), une première requête sur les commandes a retourné 1 ligne. La session B a ensuite inséré une nouvelle commande. En relançant la même requête dans la même transaction, la session A a obtenu 2 lignes : c'est une lecture fantôme (phantom read). Le niveau SERIALIZABLE permet d'éviter cette anomalie.
+
+![Étape 7](lab7_etape7.png)
